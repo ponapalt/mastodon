@@ -152,13 +152,6 @@ export const EditFieldModal = forwardRef<
         };
       }
 
-      if (value.length > RECOMMENDED_LIMIT) {
-        return {
-          variant: 'info',
-          message: intl.formatMessage(messages.warningLength),
-        };
-      }
-
       const hasLink = /https?:\/\//.test(value);
       const hasEmoji = customEmojiCodes.some((code) =>
         value.includes(`:${code}:`),
@@ -176,6 +169,15 @@ export const EditFieldModal = forwardRef<
           message: intl.formatMessage(messages.warningUrlProtocol, {
             protocol: 'https://',
           }),
+        };
+      }
+
+      // Exceeding the recommended limit is only a display concern, so warn
+      // without blocking the save. The server enforces the hard limit.
+      if (value.length > RECOMMENDED_LIMIT) {
+        return {
+          variant: 'info',
+          message: intl.formatMessage(messages.warningLength),
         };
       }
 
