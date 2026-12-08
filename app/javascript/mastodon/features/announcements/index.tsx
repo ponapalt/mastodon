@@ -8,7 +8,10 @@ import type { Map, List } from 'immutable';
 import { XIcon } from '@phosphor-icons/react';
 
 import elephantUIPlane from '@/images/elephant_ui_plane.svg';
-import { hideAnnouncements } from '@/mastodon/actions/announcements';
+import {
+  dismissAnnouncement,
+  hideAnnouncements,
+} from '@/mastodon/actions/announcements';
 import { IconButton } from '@/mastodon/components/button';
 import type { RenderSlideFn } from '@/mastodon/components/carousel';
 import { Carousel } from '@/mastodon/components/carousel';
@@ -38,8 +41,17 @@ export const Announcements: FC = () => {
   const emojis = useCustomEmojis();
 
   const closeAnnouncements = useCallback(() => {
+    // Closing the panel marks every announcement as read. Otherwise unread
+    // announcements that were never shown as the active slide would reopen
+    // the panel on the next page load.
+    announcements.forEach(({ announcement }) => {
+      if (!announcement.read) {
+        dispatch(dismissAnnouncement(announcement.id));
+      }
+    });
+
     dispatch(hideAnnouncements());
-  }, [dispatch]);
+  }, [dispatch, announcements]);
 
   const renderSlide: RenderSlideFn<{
     id: string;
